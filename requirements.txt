@@ -1,0 +1,5 @@
+boto3==1.40.0
+pandas==2.2.3
+scikit-learn==1.8.0
+fastapi==0.141.1
+uvicorn==0.52.1
