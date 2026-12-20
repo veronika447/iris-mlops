@@ -75,3 +75,43 @@ python -m uvicorn api:app --port 8000
 | AWS_SESSION_TOKEN | Токен при использовании временных ключей |
 
 При замене источника сохраните заголовки CSV: `sepal_len,sepal_wid,petal_len,petal_wid,class`. Endpoint должен быть доступен из контейнера обучения.
+
+## ДЗ2
+
+Для каждого блока активируйте окружение Python из раздела локального запуска и установите зависимости указанной командой.
+
+### Эксперименты MLflow
+
+```bash
+python -m pip install -r requirements-mlflow.txt jupyterlab
+python -m jupyterlab
+```
+
+Выполните все ячейки `03_mlflow.ipynb`. Он сравнивает логистическую регрессию при `C=0.1`, `1` и `10` на одной тестовой выборке. MLflow записывает параметры, accuracy, macro-F1 и обученные Pipeline в `artifacts/mlflow/`. Последняя ячейка показывает результаты текущего выполнения. Для чтения Iris нужен доступ к S3.
+
+### Тесты
+
+```bash
+python -m pip install -r requirements-test.txt
+pytest -q
+```
+
+Тесты проверяют загрузку данных через подменённый S3-клиент, разбиение, преобразования Pipeline, сохранение модели и `POST /predict`. GitHub Actions запускает эти же проверки при push и pull request со стандартным Python 3.12. Тесты работают без S3, Docker и MLflow.
+
+### Сравнение предсказаний в Streamlit
+
+```bash
+python -m pip install -r requirements-streamlit.txt
+streamlit run app.py
+```
+
+Загрузите базовый и новый CSV в UTF-8. Каждый файл должен содержать столбец `prediction` с одной меткой класса в каждой строке, например:
+
+```csv
+prediction
+Iris-setosa
+Iris-versicolor
+Iris-versicolor
+```
+
+Приложение показывает размер выборок, число классов, количество и долю предсказаний по классам, а также изменение долей в процентных пунктах. Знаменатель каждой доли — размер соответствующей выборки.
